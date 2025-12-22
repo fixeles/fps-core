@@ -89,6 +89,7 @@ namespace FPS.UI
 			var window = _activeWindows[type];
 			window.Hide(switchType);
 			window.Transform.SetParent(_root.transform);
+			_activeWindows.Remove(type);
 			Addressables.ReleaseInstance(window.gameObject);
 		}
 	}
