@@ -1,7 +1,6 @@
 using System;
 using FPS.Pool;
 using FPS.SFX;
-using FPS.Sheets;
 using FPS.UI;
 using VContainer;
 using VContainer.Unity;
@@ -12,7 +11,9 @@ namespace FPS.DI
 	{
 		protected override void Configure(IContainerBuilder builder)
 		{
-			builder.Register<DTOStorage>(Lifetime.Singleton);
+#if FPS_SHEETS
+			builder.Register<Sheets.DTOStorage>(Lifetime.Singleton);
+#endif
 			builder.RegisterComponentOnNewGameObject<RuntimeDispatcher>(Lifetime.Singleton);
 			builder.Register<FluffyAudio>(Lifetime.Singleton).As<IAudioService>();
 			builder.Register<UIService>(Lifetime.Singleton).As<IUIService>();

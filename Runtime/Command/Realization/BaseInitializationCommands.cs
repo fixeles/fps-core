@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using FPS.Sheets;
 using FPS.UI;
 using VContainer;
 
@@ -10,14 +9,14 @@ namespace FPS
 	{
 		private IObjectResolver _resolver;
 #if FPS_SHEETS
-		private DTOStorage _dtoStorage;
+		private Sheets.DTOStorage _dtoStorage;
 #endif
 
 		[Inject]
 		public BaseInitializationCommands(
-			IObjectResolver resolver,
+			IObjectResolver resolver
 #if FPS_SHEETS
-			DTOStorage dtoStorage
+			,Sheets.DTOStorage dtoStorage
 #endif
 		)
 		{
@@ -38,12 +37,12 @@ namespace FPS
 
 #if FPS_SHEETS
 			var sheetData = new Dictionary<string, string>();
-			commandQueue.Enqueue(new LoadSheetConfigCommand(sheetData));
+			commandQueue.Enqueue(new Sheets.LoadSheetConfigCommand(sheetData));
 
-			var derivedTypes = Utils.Reflection.FindAllDerivedTypes(typeof(ISheetDTO));
+			var derivedTypes = Utils.Reflection.FindAllDerivedTypes(typeof(Sheets.ISheetDTO));
 			foreach (var type in derivedTypes)
 			{
-				Type genericType = typeof(ParseSheetCommand<>).MakeGenericType(type);
+				Type genericType = typeof(Sheets.ParseSheetCommand<>).MakeGenericType(type);
 				var command = (Command)Activator.CreateInstance(genericType, _dtoStorage, sheetData);
 				commandQueue.Enqueue(command);
 			}
