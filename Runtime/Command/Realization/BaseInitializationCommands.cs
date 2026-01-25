@@ -21,7 +21,9 @@ namespace FPS
 		)
 		{
 			_resolver = resolver;
+#if FPS_SHEETS
 			_dtoStorage = dtoStorage;
+#endif			
 		}
 
 		public void Insert(CommandQueue commandQueue)
