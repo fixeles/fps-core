@@ -31,6 +31,8 @@ namespace FPS.UI
 			Addressables.Release(locations);
 		}
 
+		public void AddToFrequentUpdateCanvas(Transform element) => _root.AddToFrequentUpdateCanvas(element);
+
 		public async UniTask<T> Show<T>(WindowSwitchType switchType = WindowSwitchType.Fade,
 			Transform parent = null) where T : class, IWindow
 		{

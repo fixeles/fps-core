@@ -5,6 +5,7 @@ namespace FPS.UI
     public class UIRoot : MonoBehaviour
     {
         [SerializeField] private RectTransform windowsContainer;
+        [SerializeField] private RectTransform frequentCanvas;
         [SerializeField] private GameObject block;
         
         
@@ -14,5 +15,7 @@ namespace FPS.UI
         {
             block.SetActive(isActive);
         }
+        
+        public void AddToFrequentUpdateCanvas(Transform element) => element.SetParent(frequentCanvas, false);
     }
 }
