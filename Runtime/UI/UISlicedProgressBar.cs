@@ -23,12 +23,14 @@ namespace FPS.UI
 		{
 			set
 			{
-				if (transform.parent is not RectTransform parent)
+				if (filler == null || filler.parent is not RectTransform barRect)
 					return;
 
 				value = Mathf.Clamp(value, 0f, 1f);
-				var distance = parent.rect.width * value - inset * 2;
-				filler.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, inset, distance);
+				var barWidth = barRect.rect.width;
+				var actualInset = Mathf.Clamp(inset, 0f, barWidth * 0.5f);
+				var fillWidth = (barWidth - actualInset * 2f) * value;
+				filler.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, actualInset, fillWidth);
 			}
 		}
 	}
