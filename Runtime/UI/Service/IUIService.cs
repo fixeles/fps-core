@@ -6,6 +6,8 @@ namespace FPS.UI
 {
 	public interface IUIService
 	{
+		public UIProjectionResult ProjectWorldPosition(Camera worldCamera, Vector3 worldPosition, Camera uiCamera = null);
+
 		public UniTask<T> Show<T>(WindowSwitchType switchType = WindowSwitchType.Fade,
 			Transform parent = null) where T : class, IWindow;
 

@@ -31,7 +31,17 @@ namespace FPS.UI
 			Addressables.Release(locations);
 		}
 
-		public void AddToFrequentUpdateCanvas(Transform element) => _root.AddToFrequentUpdateCanvas(element);
+		public void AddToFrequentUpdateCanvas(Transform element) => _root.FrequentCanvas.SetParent(element, false);
+
+		public UIProjectionResult ProjectWorldPosition(Camera worldCamera, Vector3 worldPosition,
+			Camera uiCamera = null)
+		{
+			var screenPoint = worldCamera.WorldToScreenPoint(worldPosition);
+			var hasLocalPoint = RectTransformUtility.ScreenPointToLocalPointInRectangle(
+				_root.FrequentCanvas, screenPoint, uiCamera, out var localPoint);
+
+			return new UIProjectionResult(screenPoint.z <= 0f, hasLocalPoint, localPoint);
+		}
 
 		public async UniTask<T> Show<T>(WindowSwitchType switchType = WindowSwitchType.Fade,
 			Transform parent = null) where T : class, IWindow
