@@ -31,7 +31,7 @@ namespace FPS.UI
 			Addressables.Release(locations);
 		}
 
-		public void AddToFrequentUpdateCanvas(Transform element) => _root.FrequentCanvas.SetParent(element, false);
+		public void AddToFrequentUpdateCanvas(Transform element) => element.SetParent(_root.FrequentCanvas, false);
 
 		public UIProjectionResult ProjectWorldPosition(Camera worldCamera, Vector3 worldPosition,
 			Camera uiCamera = null)
