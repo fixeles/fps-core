@@ -1,11 +1,9 @@
-using System.Threading;
-using Cysharp.Threading.Tasks;
 using FPS.UI;
 using VContainer;
 
 namespace FPS
 {
-    public class HideLoaderCommand : AsyncCommand
+    public class HideLoaderCommand : SyncCommand
     {
         private readonly IUIService _uiService;
         private CommandQueue _commandQueue;
@@ -22,10 +20,10 @@ namespace FPS
             return this;
         }
 
-        public override async UniTask Do(CancellationToken token)
+        public override void Do()
         {
             if (_uiService.TryGet(out UILoaderWindow window))
-                await window.Close();
+                window.Close();
 
             _commandQueue.ClearSubscriptions();
             Status = CommandStatus.Success;
