@@ -2,6 +2,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using FPS.UI;
 using JetBrains.Lifetimes;
+using Lifetime = JetBrains.Lifetimes.Lifetime;
 using VContainer;
 
 namespace FPS
