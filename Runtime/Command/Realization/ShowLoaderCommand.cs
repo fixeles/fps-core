@@ -1,7 +1,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using FPS.UI;
-using Lifetime = JetBrains.Lifetimes.Lifetime;
+using JetBrains.Lifetimes;
 using VContainer;
 
 namespace FPS
@@ -25,8 +25,13 @@ namespace FPS
 
 		public override async UniTask Do(CancellationToken token)
 		{
-			await _uiService.Show<UILoaderWindow>(Lifetime.Eternal);
-			_commandQueue.ProgressUpdateEvent += UpdateProgressBar;
+			var commandQueue = _commandQueue;
+			await _uiService.Show<UILoaderWindow>(commandQueue.Lifetime);
+
+			commandQueue.ProgressUpdateEvent += UpdateProgressBar;
+			commandQueue.Lifetime.OnTermination(() =>
+				commandQueue.ProgressUpdateEvent -= UpdateProgressBar);
+
 			Status = CommandStatus.Success;
 			_commandQueue = null;
 		}
