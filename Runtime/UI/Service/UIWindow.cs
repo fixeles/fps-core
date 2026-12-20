@@ -1,5 +1,4 @@
 using System;
-using Cysharp.Threading.Tasks;
 using JetBrains.Lifetimes;
 using UnityEngine;
 
@@ -11,12 +10,12 @@ namespace FPS.UI
         [SerializeField, Get] private RectTransform cachedTransform;
         [SerializeField, Get] private CanvasGroup canvasGroup;
 
-        private Func<WindowSwitchType, UniTask> _closeWindow;
+        private Action _closeWindow;
 
         protected Lifetime Lifetime { get; private set; }
         public RectTransform Transform => cachedTransform;
 
-        internal void Initialize(Lifetime lifetime, Func<WindowSwitchType, UniTask> closeWindow)
+        internal void Initialize(Lifetime lifetime, Action closeWindow)
         {
             Lifetime = lifetime;
             _closeWindow = closeWindow;
@@ -31,14 +30,12 @@ namespace FPS.UI
             gameObject.SetActive(true);
         }
 
-        public UniTask Close(WindowSwitchType switchType = WindowSwitchType.BounceWithFade)
+        public void Close()
         {
             canvasGroup.interactable = false;
             canvasGroup.blocksRaycasts = false;
-            return _closeWindow?.Invoke(switchType) ?? UniTask.CompletedTask;
+            _closeWindow?.Invoke();
         }
-
-        internal UniTask PlayCloseAnimation(WindowSwitchType switchType) => OnClose(switchType);
 
         protected void OnValidate()
         {
@@ -54,7 +51,5 @@ namespace FPS.UI
         protected virtual void BeforeShow()
         {
         }
-
-        protected virtual UniTask OnClose(WindowSwitchType switchType) => UniTask.CompletedTask;
     }
 }
