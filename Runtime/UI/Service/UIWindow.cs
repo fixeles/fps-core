@@ -1,3 +1,6 @@
+using System;
+using Cysharp.Threading.Tasks;
+using JetBrains.Lifetimes;
 using UnityEngine;
 
 namespace FPS.UI
@@ -8,9 +11,19 @@ namespace FPS.UI
         [SerializeField, Get] private RectTransform cachedTransform;
         [SerializeField, Get] private CanvasGroup canvasGroup;
 
+        private Func<WindowSwitchType, UniTask> _closeWindow;
+
+        protected Lifetime Lifetime { get; private set; }
         public RectTransform Transform => cachedTransform;
 
-        public void Show(WindowSwitchType switchType)
+        internal void Initialize(Lifetime lifetime, Func<WindowSwitchType, UniTask> closeWindow)
+        {
+            Lifetime = lifetime;
+            _closeWindow = closeWindow;
+            OnLifetimeCreated();
+        }
+
+        internal void Show(WindowSwitchType switchType)
         {
             canvasGroup.interactable = true;
             canvasGroup.blocksRaycasts = true;
@@ -18,13 +31,14 @@ namespace FPS.UI
             gameObject.SetActive(true);
         }
 
-        public void Hide(WindowSwitchType switchType)
+        public UniTask Close(WindowSwitchType switchType = WindowSwitchType.BounceWithFade)
         {
             canvasGroup.interactable = false;
             canvasGroup.blocksRaycasts = false;
-            gameObject.SetActive(false);
-            AfterHide();
+            return _closeWindow?.Invoke(switchType) ?? UniTask.CompletedTask;
         }
+
+        internal UniTask PlayCloseAnimation(WindowSwitchType switchType) => OnClose(switchType);
 
         protected void OnValidate()
         {
@@ -33,12 +47,14 @@ namespace FPS.UI
                 gameObject.name = windowTypeName;
         }
 
+        protected virtual void OnLifetimeCreated()
+        {
+        }
+
         protected virtual void BeforeShow()
         {
         }
 
-        protected virtual void AfterHide()
-        {
-        }
+        protected virtual UniTask OnClose(WindowSwitchType switchType) => UniTask.CompletedTask;
     }
 }
