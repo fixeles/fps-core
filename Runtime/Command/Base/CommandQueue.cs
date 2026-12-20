@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using JetBrains.Lifetimes;
 using UnityEngine;
 using VContainer;
 
@@ -15,6 +16,9 @@ namespace FPS
 		private readonly Queue<Command> _queue = new();
 
 		private readonly CancellationTokenSource _cts;
+		private readonly LifetimeDefinition _lifetimeDefinition = new();
+
+		public Lifetime Lifetime => _lifetimeDefinition.Lifetime;
 
 		[Inject]
 		public CommandQueue(RuntimeDispatcher runtimeDispatcher)
@@ -49,7 +53,7 @@ namespace FPS
 
 				if (token.IsCancellationRequested)
 				{
-					Dispose();
+					Complete();
 					return;
 				}
 
@@ -57,17 +61,17 @@ namespace FPS
 				ProgressUpdateEvent?.Invoke((commandsCount - _queue.Count) / commandsCount);
 			}
 
-			Dispose();
+			Complete();
 		}
 
-		public void ClearSubscriptions()
+		private void Complete()
 		{
-			ProgressUpdateEvent = null;
+			_lifetimeDefinition.Terminate();
+			Dispose();
 		}
 
 		private void Dispose()
 		{
-			ClearSubscriptions();
 			_cts.Dispose();
 		}
 	}
