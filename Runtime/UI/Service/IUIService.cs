@@ -1,5 +1,6 @@
 using System;
 using Cysharp.Threading.Tasks;
+using JetBrains.Lifetimes;
 using UnityEngine;
 
 namespace FPS.UI
@@ -8,10 +9,10 @@ namespace FPS.UI
     {
         UIProjectionResult ProjectWorldPosition(Camera worldCamera, Vector3 worldPosition, Camera uiCamera = null);
 
-        UniTask<T> Show<T>(WindowSwitchType switchType = WindowSwitchType.Fade,
+        UniTask<T> Show<T>(Lifetime parentLifetime, WindowSwitchType switchType = WindowSwitchType.Fade,
             Transform parent = null) where T : class, IWindow;
 
-        UniTask<T> Show<T>(Type type,
+        UniTask<T> Show<T>(Type type, Lifetime parentLifetime,
             WindowSwitchType switchType = WindowSwitchType.Fade,
             Transform parent = null) where T : class, IWindow;
 
