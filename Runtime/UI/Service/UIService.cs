@@ -89,7 +89,7 @@ namespace FPS.UI
 
                 _activeWindows.Add(type, new ActiveWindow(window, lifetimeDefinition));
                 window.Initialize(lifetimeDefinition.Lifetime,
-                    closeType => CloseWindowAsync(lifetimeDefinition, window, closeType));
+                    () => lifetimeDefinition.Terminate());
 
                 parent ??= _root.WindowsContainer;
                 window.Transform.SetParent(parent, false);
@@ -116,17 +116,5 @@ namespace FPS.UI
             return false;
         }
 
-        private static async UniTask CloseWindowAsync(LifetimeDefinition lifetimeDefinition,
-            UIWindow window, WindowSwitchType switchType)
-        {
-            try
-            {
-                await window.PlayCloseAnimation(switchType);
-            }
-            finally
-            {
-                lifetimeDefinition.Terminate();
-            }
-        }
     }
 }
