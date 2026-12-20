@@ -80,7 +80,7 @@ namespace FPS.UI
                 var window = go.GetComponent<UIWindow>();
                 var lifetimeDefinition = new LifetimeDefinition();
 
-                // Register service cleanup first so window termination handlers run before the instance is released.
+                // Lifetime termination callbacks run in reverse registration order.
                 lifetimeDefinition.Lifetime.OnTermination(() =>
                 {
                     _activeWindows.Remove(type);
@@ -89,7 +89,7 @@ namespace FPS.UI
 
                 _activeWindows.Add(type, new ActiveWindow(window, lifetimeDefinition));
                 window.Initialize(lifetimeDefinition.Lifetime,
-                    closeType => CloseWindowAsync(type, lifetimeDefinition, window, closeType));
+                    closeType => CloseWindowAsync(lifetimeDefinition, window, closeType));
 
                 parent ??= _root.WindowsContainer;
                 window.Transform.SetParent(parent, false);
@@ -116,7 +116,7 @@ namespace FPS.UI
             return false;
         }
 
-        private static async UniTask CloseWindowAsync(Type type, LifetimeDefinition lifetimeDefinition,
+        private static async UniTask CloseWindowAsync(LifetimeDefinition lifetimeDefinition,
             UIWindow window, WindowSwitchType switchType)
         {
             try
