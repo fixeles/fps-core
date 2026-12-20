@@ -1,6 +1,6 @@
 using System;
 using Cysharp.Threading.Tasks;
-using Lifetime = JetBrains.Lifetimes.Lifetime;
+using JetBrains.Lifetimes;
 using UnityEngine;
 
 namespace FPS.UI
