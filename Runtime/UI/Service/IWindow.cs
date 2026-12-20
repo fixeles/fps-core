@@ -4,8 +4,7 @@ namespace FPS.UI
 {
     public interface IWindow
     {
-        void Show(WindowSwitchType switchType);
-        void Hide(WindowSwitchType switchType);
+        void Close();
         RectTransform Transform { get; }
     }
 }

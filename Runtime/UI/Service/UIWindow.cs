@@ -1,3 +1,5 @@
+using System;
+using JetBrains.Lifetimes;
 using UnityEngine;
 
 namespace FPS.UI
@@ -8,9 +10,19 @@ namespace FPS.UI
         [SerializeField, Get] private RectTransform cachedTransform;
         [SerializeField, Get] private CanvasGroup canvasGroup;
 
+        private Action _closeWindow;
+
+        protected Lifetime Lifetime { get; private set; }
         public RectTransform Transform => cachedTransform;
 
-        public void Show(WindowSwitchType switchType)
+        internal void Initialize(Lifetime lifetime, Action closeWindow)
+        {
+            Lifetime = lifetime;
+            _closeWindow = closeWindow;
+            OnLifetimeCreated();
+        }
+
+        internal void Show(WindowSwitchType switchType)
         {
             canvasGroup.interactable = true;
             canvasGroup.blocksRaycasts = true;
@@ -18,12 +30,11 @@ namespace FPS.UI
             gameObject.SetActive(true);
         }
 
-        public void Hide(WindowSwitchType switchType)
+        public void Close()
         {
             canvasGroup.interactable = false;
             canvasGroup.blocksRaycasts = false;
-            gameObject.SetActive(false);
-            AfterHide();
+            _closeWindow?.Invoke();
         }
 
         protected void OnValidate()
@@ -33,11 +44,11 @@ namespace FPS.UI
                 gameObject.name = windowTypeName;
         }
 
-        protected virtual void BeforeShow()
+        protected virtual void OnLifetimeCreated()
         {
         }
 
-        protected virtual void AfterHide()
+        protected virtual void BeforeShow()
         {
         }
     }
