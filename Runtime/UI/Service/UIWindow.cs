@@ -1,5 +1,5 @@
 using System;
-using Lifetime = JetBrains.Lifetimes.Lifetime;
+using JetBrains.Lifetimes;
 using UnityEngine;
 
 namespace FPS.UI
