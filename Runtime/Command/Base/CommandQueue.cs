@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using JetBrains.Lifetimes;
+using Lifetime = JetBrains.Lifetimes.Lifetime;
 using UnityEngine;
 using VContainer;
 
