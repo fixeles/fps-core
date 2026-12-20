@@ -1,6 +1,7 @@
 using System;
 using Cysharp.Threading.Tasks;
 using FPS.Pool;
+using JetBrains.Lifetimes;
 using UnityEngine;
 using VContainer;
 
@@ -13,6 +14,7 @@ namespace FPS.SFX
 		// private static readonly Dictionary<string, AudioSource> CancellableSfx = new();
 		private readonly SfxDescription _description;
 		private AudioSource _currentMusic;
+		private LifetimeDefinition _musicLifetime;
 
 		[Inject]
 		public FluffyAudio(IObjectPool pool)
@@ -27,7 +29,8 @@ namespace FPS.SFX
 			if (!_description.TryGetSfxProtocol(key, out var protocol))
 				return;
 
-			var audionSource = _pool.Get<AudioSource>();
+			var lifetimeDefinition = new LifetimeDefinition();
+			var audioSource = _pool.Get<AudioSource>(lifetimeDefinition.Lifetime);
 			// if (protocol.Cancellable)
 			// {
 			//     if (CancellableSfx.TryGetValue(key, out AudioSource sfx))
@@ -35,18 +38,18 @@ namespace FPS.SFX
 			//         sfx.Stop();
 			//         CancellableSfx.Remove(key);
 			//     }
-			//     CancellableSfx.Add(key, audionSource);
+			//     CancellableSfx.Add(key, audioSource);
 			// }
 
-			audionSource.Init(protocol);
-			ReleaseAudio(audionSource).Forget();
-			audionSource.Play();
+			audioSource.Init(protocol);
+			ReleaseAudio(audioSource, lifetimeDefinition).Forget();
+			audioSource.Play();
 		}
 
-		private async UniTaskVoid ReleaseAudio(AudioSource audioSource)
+		private async UniTaskVoid ReleaseAudio(AudioSource audioSource, LifetimeDefinition lifetimeDefinition)
 		{
 			await UniTask.Delay(TimeSpan.FromSeconds(audioSource.clip.length));
-			_pool.Return(audioSource);
+			lifetimeDefinition.Terminate();
 		}
 
 		public void PlayMusic(string key)
@@ -54,7 +57,10 @@ namespace FPS.SFX
 			if (!_description.TryGetMusicProtocol(key, out var protocol))
 				return;
 
-			_currentMusic = _pool.Get<AudioSource>();
+			StopMusic();
+
+			_musicLifetime = new LifetimeDefinition();
+			_currentMusic = _pool.Get<AudioSource>(_musicLifetime.Lifetime);
 			_currentMusic.Init(protocol);
 			_currentMusic.loop = true;
 			_currentMusic.Play();
@@ -66,7 +72,9 @@ namespace FPS.SFX
 				return;
 
 			_currentMusic.Stop();
-			_pool.Return(_currentMusic);
+			_musicLifetime.Terminate();
+			_currentMusic = null;
+			_musicLifetime = null;
 			//todo add fade
 		}
 	}
