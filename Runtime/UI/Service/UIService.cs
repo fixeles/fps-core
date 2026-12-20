@@ -56,14 +56,14 @@ namespace FPS.UI
             return new UIProjectionResult(screenPoint.z <= 0f, hasLocalPoint, localPoint);
         }
 
-        public async UniTask<T> Show<T>(WindowSwitchType switchType = WindowSwitchType.Fade,
-            Transform parent = null) where T : class, IWindow
+        public async UniTask<T> Show<T>(Lifetime parentLifetime,
+            WindowSwitchType switchType = WindowSwitchType.Fade, Transform parent = null) where T : class, IWindow
         {
-            return await Show<T>(typeof(T), switchType, parent);
+            return await Show<T>(typeof(T), parentLifetime, switchType, parent);
         }
 
-        public async UniTask<T> Show<T>(Type type, WindowSwitchType switchType = WindowSwitchType.Fade,
-            Transform parent = null) where T : class, IWindow
+        public async UniTask<T> Show<T>(Type type, Lifetime parentLifetime,
+            WindowSwitchType switchType = WindowSwitchType.Fade, Transform parent = null) where T : class, IWindow
         {
             if (_inProgress.Contains(type))
                 return null;
@@ -78,7 +78,7 @@ namespace FPS.UI
             {
                 var go = await Addressables.InstantiateAsync(_windowsLocations[type]).Task;
                 var window = go.GetComponent<UIWindow>();
-                var lifetimeDefinition = new LifetimeDefinition();
+                var lifetimeDefinition = new LifetimeDefinition(parentLifetime);
 
                 // Lifetime termination callbacks run in reverse registration order.
                 lifetimeDefinition.Lifetime.OnTermination(() =>
