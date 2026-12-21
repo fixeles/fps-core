@@ -7,7 +7,9 @@ namespace FPS.UI
 	{
 		[SerializeField] private TMP_Text label;
 		[SerializeField] private RectTransform filler;
-		[SerializeField] private float inset = 3;
+
+		private Vector2 _initialOffsetMin;
+		private Vector2 _initialOffsetMax;
 
 		public RectTransform Parent
 		{
@@ -19,18 +21,22 @@ namespace FPS.UI
 			set => label.text = value;
 		}
 
+		private void Awake()
+		{
+			_initialOffsetMin = filler.offsetMin;
+			_initialOffsetMax = filler.offsetMax;
+		}
+
 		public float FillAmount
 		{
 			set
 			{
-				if (filler == null || filler.parent is not RectTransform barRect)
-					return;
-
-				value = Mathf.Clamp(value, 0f, 1f);
-				var barWidth = barRect.rect.width;
-				var actualInset = Mathf.Clamp(inset, 0f, barWidth * 0.5f);
-				var fillWidth = (barWidth - actualInset * 2f) * value;
-				filler.SetInsetAndSizeFromParentEdge(RectTransform.Edge.Left, actualInset, fillWidth);
+				var barRect = (RectTransform)filler.parent;
+				value = Mathf.Clamp01(value);
+				var collapsedRightOffset = _initialOffsetMin.x - barRect.rect.width;
+				var rightOffset = Mathf.Lerp(collapsedRightOffset, _initialOffsetMax.x, value);
+				filler.offsetMin = _initialOffsetMin;
+				filler.offsetMax = new Vector2(rightOffset, _initialOffsetMax.y);
 			}
 		}
 	}
