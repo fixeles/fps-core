@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 
@@ -24,9 +23,6 @@ namespace FPS.UI
 
 		private void Awake()
 		{
-			if (filler == null)
-				throw new InvalidOperationException($"{nameof(filler)} is not assigned on {nameof(UISlicedProgressBar)}.");
-
 			_initialOffsetMin = filler.offsetMin;
 			_initialOffsetMax = filler.offsetMax;
 		}
@@ -35,9 +31,7 @@ namespace FPS.UI
 		{
 			set
 			{
-				if (filler.parent is not RectTransform barRect)
-					throw new InvalidOperationException($"{nameof(filler)} must have a {nameof(RectTransform)} parent.");
-
+				var barRect = (RectTransform)filler.parent;
 				value = Mathf.Clamp01(value);
 				var collapsedRightOffset = _initialOffsetMin.x - barRect.rect.width;
 				var rightOffset = Mathf.Lerp(collapsedRightOffset, _initialOffsetMax.x, value);
